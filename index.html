@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unit 4.2 Lab: Boundary Detectives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1e8d8; --surface:#faf5ea; --surface-2:#e9dec9; --line:#d3c2a5;
+  --ink:#2e231b; --muted:#6c5a49;
+  --accent:#b04a19; --accent-deep:#8c3519; --ochre:#8a5a12; --lava:#b5341f;
+  --ok:#3f6b2a; --ok-soft:#e5eed8; --bad:#a3301c; --bad-soft:#f6e1d9;
+  --serif:"Fraunces", Georgia, "Times New Roman", serif;
+  --sans:"IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:1.0625rem;line-height:1.6}
+svg{max-width:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+strong{color:#1f1611;font-weight:600}
+
+.hero{background:#e6d8bf;border-bottom:1px solid var(--line)}
+.hero-stripes{display:block;width:100%;height:auto}
+.hero-text{max-width:52rem;margin:0 auto;padding:2rem 1.25rem 2.25rem}
+.course{color:var(--muted);font-size:.95rem;margin:0 0 .5rem}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;margin:0 0 .9rem;letter-spacing:-.01em}
+.lede{font-family:var(--serif);font-size:1.2rem;line-height:1.55;margin:0;color:#4a3b2f;max-width:40rem}
+main{max-width:52rem;margin:0 auto;padding:0 1.25rem 4rem}
+section.station{padding:2.5rem 0;border-bottom:1px solid var(--line)}
+.kicker{font-family:var(--serif);color:var(--accent);margin:0 0 .25rem}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,3.4vw,2.1rem);line-height:1.15;margin:0 0 1rem}
+h3{font-family:var(--serif);font-weight:600;font-size:1.3rem;margin:2rem 0 .5rem}
+p{margin:0 0 1rem}
+ul,ol{padding-left:1.3rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem;margin:1.25rem 0}
+.task{border-left:4px solid var(--accent);background:var(--surface);border-radius:0 10px 10px 0;padding:.9rem 1.1rem;margin:1.25rem 0}
+.task h4{font-family:var(--serif);font-size:1.1rem;margin:0 0 .35rem}
+.task p:last-child{margin-bottom:0}
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;margin:1.25rem 0}
+.figure svg{display:block;width:100%;height:auto}
+.figcap{color:var(--muted);font-size:.92rem;margin:.6rem 0 0}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.75rem}
+.btn{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:.45rem .85rem;font-size:.95rem;min-height:2.6rem}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+.btn[aria-pressed="true"]{background:var(--accent-deep);border-color:var(--accent-deep);color:#fff}
+.status{font-family:var(--serif);font-size:1.02rem;margin:.6rem 0 0;min-height:1.6em}
+.field-ind{display:inline-flex;align-items:center;gap:.4rem;font-size:.95rem;padding:.3rem .7rem;border-radius:999px;background:var(--surface-2)}
+.dot{width:.85rem;height:.85rem;border-radius:50%;display:inline-block;border:1px solid #6b5a4c}
+
+/* Questions */
+.mcq{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem;margin:1.25rem 0}
+.mcq .q{font-weight:600;margin-bottom:.6rem}
+.opts{display:grid;gap:.45rem}
+.opt{text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:.6rem .85rem;min-height:2.75rem}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.fb{margin:.6rem 0 0;min-height:1.2em}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+.lock{color:var(--muted);font-style:italic;font-size:.95rem;margin:.4rem 0 0}
+.mcq.locked .opts{opacity:.45;pointer-events:none}
+
+/* Tables */
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.95rem;min-width:30rem}
+th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:600}
+input[type=number],input[type=text]{background:#fff;border:1px solid var(--line);border-radius:6px;padding:.4rem .55rem;width:7rem;min-height:2.4rem}
+input[type=text]{width:100%;max-width:22rem}
+.mark{font-weight:600;margin-left:.35rem}
+.mark.ok{color:var(--ok)} .mark.no{color:var(--bad)}
+.hint{font-size:.92rem;color:var(--muted)}
+
+/* Report */
+.report{background:#fff;border:2px solid var(--accent-deep);border-radius:12px;padding:1.25rem;margin-top:1.25rem}
+.report h3{margin-top:0}
+.score{font-family:var(--serif);font-size:1.6rem;margin:.25rem 0 1rem}
+.report table{min-width:0}
+.pill{display:inline-block;font-size:.85rem;padding:.1rem .5rem;border-radius:999px}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.no{background:var(--bad-soft);color:var(--bad)} .pill.na{background:var(--surface-2);color:var(--muted)}
+
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .hero,main > *:not(#report-sec){display:none!important}
+  #report-sec{border:none;padding:0}
+  #report-sec > *:not(.report){display:none!important}
+  .report{border:none;padding:0}
+}
+
+.sel{background:#fff;border:1px solid var(--line);border-radius:6px;padding:.4rem .5rem;min-height:2.5rem;font:inherit;color:inherit;max-width:100%}
+.site svg{border-radius:6px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="hero-stripes" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="1200" height="90" fill="#4a3528"/>
+    <path d="M0 30 L520 34 L600 40 L760 90 L700 90 L590 50 L0 46Z" fill="#5b4d43"/>
+    <path d="M600 40 L660 22 L720 16 L760 4 L800 18 L1200 20 L1200 60 L760 62Z" fill="#a08a66"/>
+    <g fill="#ffd166"><circle cx="610" cy="46" r="4"/><circle cx="640" cy="56" r="4"/><circle cx="670" cy="66" r="4"/></g>
+    <g fill="#b5341f"><circle cx="700" cy="76" r="4"/><circle cx="725" cy="84" r="4"/></g>
+  </svg>
+  <div class="hero-text">
+    <p class="course">Earth Systems Science, Unit 4.2 Lab</p>
+    <h1>Boundary Detectives</h1>
+    <p class="lede">Geologists can’t watch plates move, but they can map where the ground shakes, where magma erupts, and how high or low the land sits. In Station 1 you’ll use that evidence to identify six mystery boundaries. In Station 2 you’ll read the plate tectonic history recorded in Texas and California.</p>
+  </div>
+</header>
+
+<main>
+
+<section class="station" aria-labelledby="intro-h">
+  <h2 id="intro-h">Before you start</h2>
+  <p>This lab has two stations. Questions check themselves, and your <strong>first answer</strong> on each one is the one that counts, so look carefully at the evidence before you click.</p>
+  <p>At the end, build your lab report, save it as a PDF, and turn it in to the <strong>Unit 4.2 Lab</strong> assignment in Canvas. This page doesn’t save your work if you close it, so finish in one sitting if you can.</p>
+  <p><label for="sname"><strong>Your name</strong></label><br><input id="sname" type="text" autocomplete="name" placeholder="First and last name"></p>
+</section>
+
+<!-- ================= STATION 1 ================= -->
+<section class="station" id="s1" aria-labelledby="s1-h">
+  <p class="kicker">Station 1</p>
+  <h2 id="s1-h">Six mystery boundaries</h2>
+  <p>Each site below is a cross section across a plate boundary. The data are simulated, but each site is modeled on a real place. Every plot shows the same three kinds of evidence:</p>
+  <ul>
+    <li><strong>Elevation</strong> (top strip): the shape of the land and seafloor, with sea level marked. Blue means ocean.</li>
+    <li><strong>Earthquakes</strong> (bottom plot): each dot is one earthquake, placed at its depth below the surface, down to 700 km.</li>
+    <li><strong>Volcanoes</strong>: red triangles on the surface.</li>
+  </ul>
+  <p>Study the evidence for each site, then choose the type of boundary. Look back at the evidence table from Part 4 of your notes if you need it.</p>
+  <div id="sites"></div>
+
+  <h3>What the evidence tells you</h3>
+  <div class="mcq" data-id="s1q1">
+    <p class="q">1. At two of the sites, the earthquakes form a band that starts shallow and gets deeper in one direction, down to more than 600 km. What is that band of earthquakes tracing?</p>
+    <div class="opts">
+      <button class="opt" type="button" data-fb="Magma does rise there, but magma rises upward toward the volcanoes. Which way does the band of quakes go?">Magma rising toward the volcanoes</button>
+      <button class="opt" type="button" data-ok data-fb="Right. The quakes happen in and along the cold slab as it sinks, so they outline its path down into the mantle.">An ocean plate sinking into the mantle</button>
+      <button class="opt" type="button" data-fb="The core is about 2,900 km down. These quakes stop around 700 km.">Heat flowing up from the core</button>
+      <button class="opt" type="button" data-fb="A transform fault is vertical and its quakes are shallow. This band slopes and goes very deep.">A transform fault cutting through the mantle</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="mcq" data-id="s1q2">
+    <p class="q">2. At one site, the plates are converging and there are many earthquakes, but there are no volcanoes at all. Why?</p>
+    <div class="opts">
+      <button class="opt" type="button" data-fb="The quakes show the plates are actively moving. Think about what process makes magma at a convergent boundary.">The plates have stopped moving.</button>
+      <button class="opt" type="button" data-fb="Altitude doesn’t stop volcanoes; the Andes are high and full of them. What process makes magma at a convergent boundary?">The mountains are too high for volcanoes to form.</button>
+      <button class="opt" type="button" data-fb="Volcanoes can form on land and in the ocean. What process makes magma at a convergent boundary?">Volcanoes only form in the ocean.</button>
+      <button class="opt" type="button" data-ok data-fb="Yes. Two continents are too buoyant to subduct, so no slab carries water down to cause flux melting.">Neither plate is subducting, so no water is carried down to cause flux melting.</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="mcq" data-id="s1q3">
+    <p class="q">3. Two of the sites are divergent boundaries. What evidence best tells them apart?</p>
+    <div class="opts">
+      <button class="opt" type="button" data-fb="Both divergent sites have shallow earthquakes. Look at the elevation strip instead.">One has deep earthquakes and the other has shallow ones.</button>
+      <button class="opt" type="button" data-ok data-fb="Right. A continental rift drops a valley into land above sea level; a mid-ocean ridge is an underwater mountain range making new ocean crust.">One is a valley on land above sea level, and the other is a ridge on the ocean floor.</button>
+      <button class="opt" type="button" data-fb="Both have volcanoes, from decompression melting.">Only one of them has volcanoes.</button>
+      <button class="opt" type="button" data-fb="Both have a band of earthquakes along the boundary. Look at the elevation strip.">Only one of them has earthquakes.</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- ================= STATION 2 ================= -->
+<section class="station" id="s2" aria-labelledby="s2-h">
+  <p class="kicker">Station 2</p>
+  <h2 id="s2-h">Reading history in the rocks</h2>
+
+  <h3>Part A: Texas through time</h3>
+  <p>Each event below happened in Texas. Choose the stage of the Wilson cycle each event belongs to. (Two events belong to the same stage.)</p>
+  <div class="card">
+    <p style="margin:0"><strong>Wilson cycle stages:</strong> Supercontinent → Continental rift → Young ocean → Wide ocean with passive margins → Ocean closing by subduction → Continental collision → back to Supercontinent</p>
+  </div>
+  <div id="texasEvents"></div>
+  <div class="controls"><button class="btn primary" type="button" id="checkTexas">Check my stages</button></div>
+  <p class="status" id="texasStatus" aria-live="polite"></p>
+  <div class="figure" id="timelineFig" hidden>
+    <svg id="timelineSvg" viewBox="0 0 640 150" role="img" aria-label="Timeline of Texas plate tectonic history from 310 million years ago to today"></svg>
+  </div>
+
+  <h3>Part B: Measuring a transform fault</h3>
+  <p>When a fault cuts across a feature like a stream, a road, or a distinctive rock body, the matching pieces on each side are called <strong>piercing points</strong>. Because transform faults move sideways, they keep these features intact, so geologists can match them up and measure how far the fault has moved.</p>
+  <div class="card">
+    <p><strong>Long-term record:</strong> the Johnson textbook reports that matching piercing points show the San Andreas Fault has moved more than <strong>225 km</strong> in the last <strong>20 million years</strong>.</p>
+    <p style="margin:0"><strong>Short-term record (simulated data, modeled on Wallace Creek in California):</strong> a creek crossing the fault has been offset by <strong>105 m</strong>. Dating shows the creek channel formed <strong>3,000 years</strong> ago.</p>
+  </div>
+  <div class="figure">
+    <svg id="creekSvg" viewBox="0 0 640 220" role="img" aria-label="Map view of a creek offset 105 meters where it crosses a transform fault">
+      <rect width="640" height="110" fill="#a08a66"/><rect y="110" width="640" height="110" fill="#b39a72"/>
+      <path d="M0 110 C120 106 260 114 380 110 S560 106 640 111" stroke="#3b2a1f" stroke-width="3" fill="none"/>
+      <path d="M230 0 C236 40 240 80 250 110 L400 110 C410 150 416 190 420 220" stroke="#4f8fb0" stroke-width="7" fill="none"/>
+      <line x1="250" y1="132" x2="400" y2="132" stroke="#2e231b" stroke-width="1.5"/><line x1="250" y1="124" x2="250" y2="140" stroke="#2e231b" stroke-width="1.5"/><line x1="400" y1="124" x2="400" y2="140" stroke="#2e231b" stroke-width="1.5"/>
+      <text x="325" y="156" font-size="14" text-anchor="middle" fill="#2e231b" font-family="IBM Plex Sans, sans-serif" font-weight="600">Offset: 105 m</text>
+      <text x="560" y="98" font-size="13" text-anchor="middle" fill="#2e231b" font-family="IBM Plex Sans, sans-serif">Fault</text>
+      <text x="20" y="24" font-size="13" fill="#2e231b" font-family="IBM Plex Sans, sans-serif">Map view (from above)</text>
+    </svg>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Calculation</th><th>Your answer</th></tr></thead>
+      <tbody>
+        <tr><td>1. Long-term average rate of the San Andreas Fault (225 km in 20 million years), in cm/yr. Round to two decimal places.</td><td><input type="number" step="0.01" id="b1" inputmode="decimal" aria-label="Long-term rate in centimeters per year"> <span class="mark" id="b1m"></span></td></tr>
+        <tr><td>2. Short-term rate from the offset creek (105 m in 3,000 years), in cm/yr. Hint: 1 m = 100 cm.</td><td><input type="number" step="0.01" id="b2" inputmode="decimal" aria-label="Short-term rate in centimeters per year"> <span class="mark" id="b2m"></span></td></tr>
+        <tr><td>3. If the fault kept moving at the short-term rate, how far would the creek be offset after 1 million years? Answer in km.</td><td><input type="number" step="0.1" id="b3" inputmode="decimal" aria-label="Distance in kilometers"> <span class="mark" id="b3m"></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="controls"><button class="btn primary" type="button" id="checkB">Check calculations</button></div>
+  <p class="status" id="bStatus" aria-live="polite"></p>
+
+  <div class="mcq" data-id="b4">
+    <p class="q">4. The short-term rate from the creek is about three times faster than the long-term average. Which explanation fits best?</p>
+    <div class="opts">
+      <button class="opt" type="button" data-fb="Both are useful measurements; they just cover very different time spans and parts of the fault system. What else could explain the difference?">One of the measurements must be a mistake.</button>
+      <button class="opt" type="button" data-fb="Nothing here suggests the plates are speeding up toward a collision. Think about what each measurement actually covers.">The plates are about to collide.</button>
+      <button class="opt" type="button" data-ok data-fb="Yes. The textbook notes that the San Andreas movement happened on three different fault traces, and rates can change over millions of years. The creek only records recent motion on one trace.">The long-term number averages 20 million years and was spread across several fault traces; the creek measures only recent motion on one trace.</button>
+      <button class="opt" type="button" data-fb="Transform faults don’t create or destroy crust, so the fault isn’t shrinking.">The fault is getting shorter over time.</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+
+  <h3>Conclusions</h3>
+  <div class="mcq" data-id="c1">
+    <p class="q">5. The Texas Gulf Coast has very few earthquakes and no volcanoes, even though it sits at the edge of an ocean. Why?</p>
+    <div class="opts">
+      <button class="opt" type="button" data-ok data-fb="Right. Since the Gulf opened, the coast has been part of the same plate as the rest of North America. Plate boundaries, not coastlines, are where most earthquakes and volcanoes happen.">It’s a passive margin: the coast is not a plate boundary.</button>
+      <button class="opt" type="button" data-fb="It is a divergent-boundary leftover, but the active spreading stopped long ago. What kind of margin is it now?">It’s an active spreading center.</button>
+      <button class="opt" type="button" data-fb="A subduction zone would bring a trench, deep earthquakes, and a volcanic arc. Texas has none of those.">It’s a subduction zone where the plate is stuck.</button>
+      <button class="opt" type="button" data-fb="Texas has had plenty of plate tectonic history, as you just saw. What is its coast today?">Plate tectonics doesn’t affect Texas.</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="mcq" data-id="c2">
+    <p class="q">6. The Ouachita Mountains in Texas are almost completely worn down and buried. What evidence could still show that a continental collision happened there?</p>
+    <div class="opts">
+      <button class="opt" type="button" data-fb="Collisions don’t make volcanic arcs. What does a collision leave behind?">A chain of young volcanoes along the old boundary</button>
+      <button class="opt" type="button" data-fb="Magnetic stripes form at spreading ridges, not collisions.">Mirror-image magnetic stripes in the rock</button>
+      <button class="opt" type="button" data-fb="Deep earthquakes come from active subducting slabs. This collision ended about 290 million years ago.">Deep earthquakes happening under the area today</button>
+      <button class="opt" type="button" data-ok data-fb="Yes. Folded and stacked rock in the buried mountain roots, plus a foreland basin like the Fort Worth Basin filled with sediment, record the collision even after the peaks are gone.">Folded, stacked rock buried below the surface and a foreland basin next to it</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- ================= REPORT ================= -->
+<section class="station" id="report-sec" aria-labelledby="rep-h">
+  <h2 id="rep-h">Your lab report</h2>
+  <p>When you’ve finished both stations, build your report, choose <strong>Save as PDF</strong>, and upload the PDF to the Unit 4.2 Lab assignment in Canvas.</p>
+  <div class="controls">
+    <button class="btn primary" type="button" id="buildReport">Build my lab report</button>
+    <button class="btn" type="button" id="printReport" disabled>Save as PDF</button>
+  </div>
+  <div id="reportOut" aria-live="polite"></div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  function el(n,a,t){ var e=document.createElementNS(NS,n); for (var k in a) e.setAttribute(k,a[k]); if (t!=null) e.textContent=t; return e; }
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  var F = "IBM Plex Sans, sans-serif";
+  var R = { mc:{}, sites:{}, texas:{first:{}, checked:false, done:false}, B:{} };
+
+  /* ---------- Multiple choice (first answer counts) ---------- */
+  document.querySelectorAll(".mcq").forEach(function(box){
+    var id = box.getAttribute("data-id"), fb = box.querySelector(".fb");
+    box.querySelectorAll(".opt").forEach(function(opt){
+      opt.addEventListener("click", function(){
+        var ok = opt.hasAttribute("data-ok");
+        if (!(id in R.mc)) R.mc[id] = {first:ok, text:opt.textContent.trim()};
+        if (ok){ box.querySelectorAll(".opt").forEach(function(o){ o.disabled = true; }); opt.classList.add("right"); }
+        else opt.classList.add("wrong");
+        fb.textContent = opt.getAttribute("data-fb"); fb.className = "fb " + (ok ? "ok" : "no");
+      });
+    });
+  });
+
+  /* ---------- Station 1: sites ---------- */
+  var TYPES = [
+    {k:"rift", t:"Continental rift"}, {k:"ridge", t:"Mid-ocean ridge"}, {k:"oc", t:"Ocean–continent subduction"},
+    {k:"oo", t:"Ocean–ocean subduction"}, {k:"cc", t:"Continent–continent collision"}, {k:"tf", t:"Transform"}
+  ];
+  var seed = 4242;
+  function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  function slabDepth(x){ return x < 80 ? (x+150)*0.45 : 103.5 + (x-80)*2.6; }
+  function slab(n){ var a=[]; for (var i=0;i<n;i++){ var x=-150+rnd()*445; var d=slabDepth(x)+(rnd()-0.5)*30; if (d<2) d=2+rnd()*10; if (d>680) d=660+rnd()*20; a.push([x+(rnd()-0.5)*14,d]); } return a; }
+  function box(n,x0,x1,d0,d1,skew){ var a=[]; for (var i=0;i<n;i++){ var u=rnd(); if (skew) u=u*u; a.push([x0+rnd()*(x1-x0), d0+u*(d1-d0)]); } return a; }
+  var SITES = [
+    { name:"Site 1", model:"Aleutian Islands, Alaska", k:"oo",
+      prof:[[-300,-4.5],[-180,-4.6],[-150,-8],[-110,-3.5],[40,-3],[60,1],[78,-3],[80,-3],[95,1.2],[112,-3],[300,-3]], volc:[60,95], quakes:slab(46) },
+    { name:"Site 2", model:"San Andreas Fault, California", k:"tf",
+      prof:[[-300,0.5],[-150,0.6],[-60,0.4],[0,0.5],[80,0.6],[200,0.4],[300,0.5]], volc:[], quakes:box(26,-10,10,1,18,true),
+      note:"Map clue: streams that cross this boundary are offset sideways." },
+    { name:"Site 3", model:"Himalayas", k:"cc",
+      prof:[[-300,0.5],[-150,1],[-100,4],[-40,6.5],[20,7.5],[80,6.8],[150,5],[220,2],[300,1]], volc:[], quakes:box(42,-150,200,2,90,true) },
+    { name:"Site 4", model:"Andes Mountains, South America", k:"oc",
+      prof:[[-300,-4.5],[-180,-4.6],[-150,-8],[-100,-1],[-60,0.5],[0,2.5],[50,4.2],[70,5.6],[85,4.6],[100,5.8],[120,4.5],[300,3.5]], volc:[70,100], quakes:slab(46) },
+    { name:"Site 5", model:"East African Rift", k:"rift",
+      prof:[[-300,1.2],[-80,1.5],[-50,2.4],[-30,0.3],[30,0.3],[50,2.4],[80,1.5],[300,1.2]], volc:[-8,18], quakes:box(26,-55,55,1,30,true) },
+    { name:"Site 6", model:"Mid-Atlantic Ridge", k:"ridge",
+      prof:[[-300,-5],[-100,-4],[-30,-3],[0,-2.3],[30,-3],[100,-4],[300,-5]], volc:[0], quakes:box(26,-15,15,1,12,true) }
+  ];
+  function elevAt(prof,x){ for (var i=0;i<prof.length-1;i++){ var a=prof[i], b=prof[i+1]; if (x>=a[0] && x<=b[0]) return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); } return prof[prof.length-1][1]; }
+  function X(km){ return 40 + (km+300)*0.9; }
+  function EY(e){ return 45 - e*3.4; }
+  function DY(d){ return 104 + d*(156/700); }
+  function hint(correct, chosen){
+    var sub = {oc:1, oo:1};
+    if (sub[correct] && sub[chosen]) return "Close: it is a subduction zone. Now look at the elevation strip. Is the overriding side a continent above sea level, or seafloor with volcanic islands?";
+    if ((correct==="rift"&&chosen==="ridge")||(correct==="ridge"&&chosen==="rift")) return "Close: it is divergent. Check the elevation strip: is this on land or on the ocean floor?";
+    if (sub[correct]) return "Look at the earthquake depths. Only one kind of boundary has earthquakes hundreds of kilometers deep.";
+    if (correct==="cc") return "These plates are converging, but notice what’s missing: volcanoes, a trench, and deep earthquakes.";
+    if (correct==="tf") return "Shallow earthquakes in a narrow line, no volcanoes, and no big change in elevation. Read the map clue.";
+    return "Compare the earthquake depths, the volcanoes, and the elevation with the evidence table in your notes.";
+  }
+  var sitesDiv = document.getElementById("sites");
+  SITES.forEach(function(s, si){
+    var card = document.createElement("div"); card.className = "card site";
+    var deepest = Math.round(Math.max.apply(null, s.quakes.map(function(q){ return q[1]; })));
+    card.innerHTML = '<h4 style="font-family:var(--serif);font-size:1.2rem;margin:0 0 .5rem">'+s.name+'</h4>';
+    var svg = el("svg",{viewBox:"0 0 600 290",role:"img","aria-label":s.name+": elevation, earthquakes, and volcanoes along a cross section. Deepest earthquake about "+deepest+" km. "+(s.volc.length? s.volc.length+" volcanoes." : "No volcanoes.")});
+    svg.style.width="100%"; svg.style.height="auto"; svg.style.display="block";
+    svg.appendChild(el("rect",{x:40,y:10,width:540,height:70,fill:"#efe6d4"}));
+    svg.appendChild(el("rect",{x:40,y:45,width:540,height:35,fill:"#8fb3c4"}));
+    var pts = [];
+    for (var km=-300; km<=300; km+=5) pts.push(X(km)+","+EY(elevAt(s.prof,km)));
+    pts.push(X(300)+",80"); pts.push(X(-300)+",80");
+    svg.appendChild(el("polygon",{points:pts.join(" "),fill:"#8a7055"}));
+    svg.appendChild(el("line",{x1:40,y1:45,x2:580,y2:45,stroke:"#4f8fb0","stroke-dasharray":"4 3"}));
+    svg.appendChild(el("text",{x:44,y:22,"font-size":"11",fill:"#4a3b2f","font-family":F},"Elevation"));
+    svg.appendChild(el("text",{x:576,y:42,"font-size":"10",fill:"#2f5d73","font-family":F,"text-anchor":"end"},"sea level"));
+    s.volc.forEach(function(v){ var y=EY(elevAt(s.prof,v)); svg.appendChild(el("polygon",{points:(X(v)-7)+","+(y+2)+" "+X(v)+","+(y-12)+" "+(X(v)+7)+","+(y+2),fill:"#d9452f",stroke:"#7a1f12"})); });
+    svg.appendChild(el("rect",{x:40,y:104,width:540,height:156,fill:"#3b1d14"}));
+    for (var d=0; d<=700; d+=100){
+      svg.appendChild(el("line",{x1:40,y1:DY(d),x2:580,y2:DY(d),stroke:"#5a3a2e","stroke-width":"1"}));
+      if (d%200===0) svg.appendChild(el("text",{x:34,y:DY(d)+4,"font-size":"10","text-anchor":"end",fill:"#4a3b2f","font-family":F},d));
+    }
+    svg.appendChild(el("text",{x:10,y:186,"font-size":"10",fill:"#4a3b2f","font-family":F,transform:"rotate(-90 10 186)","text-anchor":"middle"},"Depth (km)"));
+    for (var t=-300; t<=300; t+=100) svg.appendChild(el("text",{x:X(t),y:276,"font-size":"10","text-anchor":"middle",fill:"#4a3b2f","font-family":F},t));
+    svg.appendChild(el("text",{x:310,y:289,"font-size":"10","text-anchor":"middle",fill:"#4a3b2f","font-family":F},"Distance from boundary (km)"));
+    s.quakes.forEach(function(q){ var c = q[1]<70 ? "#ffd166" : q[1]<300 ? "#ec7a34" : "#e8553d"; svg.appendChild(el("circle",{cx:X(q[0]),cy:DY(q[1]),r:3.6,fill:c,stroke:"#1a0f0b","stroke-width":".8"})); });
+    card.appendChild(svg);
+    var info = document.createElement("p"); info.className = "hint"; info.style.margin = ".5rem 0";
+    info.textContent = "Deepest earthquake: about " + deepest + " km. Volcanoes: " + (s.volc.length || "none") + "." + (s.note ? " " + s.note : "");
+    card.appendChild(info);
+    var opts = document.createElement("div"); opts.className = "opts"; opts.style.gridTemplateColumns = "repeat(auto-fit,minmax(13rem,1fr))";
+    var fb = document.createElement("p"); fb.className = "fb"; fb.setAttribute("aria-live","polite");
+    TYPES.forEach(function(ty){
+      var b = document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=ty.t;
+      b.addEventListener("click", function(){
+        var ok = ty.k === s.k;
+        if (!(s.name in R.sites)) R.sites[s.name] = {first:ok, text:ty.t};
+        if (ok){ opts.querySelectorAll(".opt").forEach(function(o){ o.disabled = true; }); b.classList.add("right"); fb.textContent = "Correct. This site is modeled on the " + s.model + "."; fb.className = "fb ok"; }
+        else { b.classList.add("wrong"); fb.textContent = "Not this one. " + hint(s.k, ty.k); fb.className = "fb no"; }
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts); card.appendChild(fb);
+    sitesDiv.appendChild(card);
+  });
+
+  /* ---------- Station 2A: Texas ---------- */
+  var STAGES = [["sup","Supercontinent"],["rift","Continental rift"],["young","Young ocean"],["wide","Wide ocean with passive margins"],["close","Ocean closing by subduction"],["col","Continental collision"]];
+  var EVENTS = [
+    {id:"e1", ma:"About 250 million years ago", t:"Texas lies deep inside a single giant landmass, far from any ocean.", k:"sup"},
+    {id:"e2", ma:"About 310–290 million years ago", t:"Gondwana crashes into the southern edge of North America, and the Ouachita Mountains rise across Texas.", k:"col"},
+    {id:"e3", ma:"Today", t:"The Texas Gulf Coast is no longer a plate boundary. Rivers carry sediment to the coast and pile it up offshore.", k:"wide"},
+    {id:"e4", ma:"About 200 million years ago", t:"The crust along what is now the Texas coast stretches, thins, and cracks along faults.", k:"rift"},
+    {id:"e5", ma:"About 310–290 million years ago", t:"The weight of the new Ouachita Mountains presses down the land to their west, forming the Fort Worth Basin.", k:"col"},
+    {id:"e6", ma:"About 165 million years ago", t:"Seafloor spreading begins, and new ocean crust forms in the Gulf of Mexico.", k:"young"}
+  ];
+  var evDiv = document.getElementById("texasEvents");
+  EVENTS.forEach(function(ev){
+    var c = document.createElement("div"); c.className = "card"; c.style.margin = ".75rem 0";
+    var opts = '<option value="">Choose a stage…</option>' + STAGES.map(function(s){ return '<option value="'+s[0]+'">'+s[1]+'</option>'; }).join("");
+    c.innerHTML = '<p style="margin:0 0 .4rem"><strong>'+ev.ma+':</strong> '+esc(ev.t)+'</p><label class="hint" for="sel_'+ev.id+'">Wilson cycle stage</label><br><select id="sel_'+ev.id+'" class="sel">'+opts+'</select> <span class="mark" id="m_'+ev.id+'"></span>';
+    evDiv.appendChild(c);
+  });
+  document.getElementById("checkTexas").addEventListener("click", function(){
+    var st = document.getElementById("texasStatus");
+    var vals = EVENTS.map(function(ev){ return document.getElementById("sel_"+ev.id).value; });
+    if (vals.some(function(v){ return !v; })){ st.textContent = "Choose a stage for every event first."; return; }
+    var wrong = 0;
+    EVENTS.forEach(function(ev,i){
+      var ok = vals[i] === ev.k;
+      if (!R.texas.checked) R.texas.first[ev.id] = {ok:ok, v:vals[i]};
+      var m = document.getElementById("m_"+ev.id); m.textContent = ok ? "✓" : "✗"; m.className = "mark " + (ok ? "ok" : "no");
+      if (!ok) wrong++;
+    });
+    R.texas.checked = true;
+    if (!wrong){ st.textContent = "All correct. The timeline below puts Texas’s two halves of the Wilson cycle in order."; R.texas.done = true; drawTimeline(); }
+    else st.textContent = wrong + (wrong===1 ? " event needs" : " events need") + " another look. Hint: think about whether each event is building something up (collision), pulling apart (rift, young ocean), or quiet (supercontinent interior, passive margin).";
+  });
+  function drawTimeline(){
+    var fig = document.getElementById("timelineFig"); fig.hidden = false;
+    var svg = document.getElementById("timelineSvg"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.appendChild(el("rect",{width:640,height:150,fill:"#faf5ea"}));
+    function TX(ma){ return 600 - ma*(560/320); }
+    svg.appendChild(el("line",{x1:40,y1:80,x2:600,y2:80,stroke:"#6c5a49","stroke-width":"3"}));
+    [300,250,200,150,100,50,0].forEach(function(m){ svg.appendChild(el("line",{x1:TX(m),y1:74,x2:TX(m),y2:86,stroke:"#6c5a49"})); svg.appendChild(el("text",{x:TX(m),y:102,"font-size":"11","text-anchor":"middle",fill:"#6c5a49","font-family":F},m===0?"Today":m+" Ma")); });
+    [[300,"Ouachita collision","#b5341f",56],[250,"Inside Pangaea","#8a5a12",30],[200,"Rifting","#ec7a34",56],[165,"Gulf opens","#4f8fb0",30],[0,"Passive margin","#3f6b2a",56]].forEach(function(e){
+      svg.appendChild(el("circle",{cx:TX(e[0]),cy:80,r:7,fill:e[2]}));
+      svg.appendChild(el("text",{x:Math.min(Math.max(TX(e[0]),60),580),y:e[3],"font-size":"12","text-anchor":"middle",fill:"#2e231b","font-family":F,"font-weight":"600"},e[1]));
+    });
+    svg.appendChild(el("text",{x:320,y:136,"font-size":"11","text-anchor":"middle",fill:"#6c5a49","font-family":F},"Ma = millions of years ago"));
+  }
+
+  /* ---------- Station 2B ---------- */
+  var BKEY = { b1:225/20/10, b2:105*100/3000, b3:(105*100/3000)*10 };
+  function within(v,t,tol){ return isFinite(v) && Math.abs(v-t) <= tol*Math.abs(t); }
+  document.getElementById("checkB").addEventListener("click", function(){
+    var st = document.getElementById("bStatus"), hints = [], all = true;
+    Object.keys(BKEY).forEach(function(id){
+      var v = parseFloat(document.getElementById(id).value), t = BKEY[id];
+      var ok = within(v, t, 0.04);
+      R.B[id] = R.B[id] || {tries:0}; R.B[id].tries++; R.B[id].v = v; if (ok) R.B[id].ok = true; else if (R.B[id].ok !== true) R.B[id].ok = false;
+      var m = document.getElementById(id+"m"); m.textContent = ok ? "✓" : "✗"; m.className = "mark " + (ok ? "ok" : "no");
+      if (!ok){ all = false;
+        if (within(v, t*10, 0.04)) hints.push("Question " + id.slice(1) + " looks 10 times too big. Check your unit conversion.");
+        else if (within(v, t/10, 0.04)) hints.push("Question " + id.slice(1) + " looks 10 times too small. Check your unit conversion.");
+      }
+    });
+    st.textContent = all ? "All correct." : (hints[0] || "Some answers need another look. Rate = distance ÷ time; 1 km/My = 1 mm/yr = 0.1 cm/yr; 1 m = 100 cm.");
+  });
+
+  /* ---------- Report ---------- */
+  function pill(ok){ return ok === true ? '<span class="pill ok">Correct</span>' : ok === false ? '<span class="pill no">Incorrect</span>' : '<span class="pill na">Not done</span>'; }
+  function fmt(v){ return isFinite(v) ? (Math.round(v*100)/100) : "—"; }
+  var STAGE_NAME = {}; STAGES.forEach(function(s){ STAGE_NAME[s[0]] = s[1]; });
+  document.getElementById("buildReport").addEventListener("click", function(){
+    var name = document.getElementById("sname").value.trim(), rows = [], score = 0, total = 0;
+    function add(label, ok, detail){ total++; if (ok === true) score++; rows.push('<tr><td>'+label+'</td><td>'+(detail||"")+'</td><td>'+pill(ok)+'</td></tr>'); }
+    SITES.forEach(function(s){ var r = R.sites[s.name]; add(s.name + " boundary type (first answer)", r ? r.first : null, r ? esc(r.text) : ""); });
+    [["s1q1","Q1 Sloping earthquake band"],["s1q2","Q2 No volcanoes"],["s1q3","Q3 Rift vs. ridge"]].forEach(function(q){ var m=R.mc[q[0]]; add(q[1]+" (first answer)", m ? m.first : null, m ? esc(m.text) : ""); });
+    EVENTS.forEach(function(ev){ var f = R.texas.first[ev.id]; add("Texas: " + ev.ma + " (first check)", f ? f.ok : null, f ? esc(STAGE_NAME[f.v]) : ""); });
+    [["b1","Long-term San Andreas rate","cm/yr"],["b2","Short-term creek rate","cm/yr"],["b3","Offset after 1 million years","km"]].forEach(function(b){ var r=R.B[b[0]]; add(b[1], r ? r.ok : null, r ? fmt(r.v)+" "+b[2]+(r.tries>1?" ("+r.tries+" checks)":"") : ""); });
+    [["b4","Q4 Why the rates differ"],["c1","Q5 Texas Gulf Coast"],["c2","Q6 Evidence of a buried collision"]].forEach(function(q){ var m=R.mc[q[0]]; add(q[1]+" (first answer)", m ? m.first : null, m ? esc(m.text) : ""); });
+    var notDone = rows.filter(function(r){ return r.indexOf("Not done") > -1; }).length;
+    document.getElementById("reportOut").innerHTML = '<div class="report"><h3>Unit 4.2 Lab: Boundary Detectives</h3>'+
+      '<p style="margin:0">'+(name ? "<strong>"+esc(name)+"</strong>" : '<span style="color:var(--bad)">Add your name at the top of the lab before saving.</span>')+' &nbsp;·&nbsp; '+new Date().toLocaleDateString()+'</p>'+
+      '<p class="score">Score: '+score+' / '+total+'</p>'+
+      (notDone ? '<p style="color:var(--bad)">'+notDone+' item'+(notDone>1?"s are":" is")+' not done yet. You can finish them and build the report again.</p>' : '')+
+      '<div class="table-wrap"><table><thead><tr><th>Item</th><th>Your answer</th><th>Result</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div></div>';
+    document.getElementById("printReport").disabled = false;
+    window.__lab = {score:score, total:total};
+  });
+  document.getElementById("printReport").addEventListener("click", function(){ window.print(); });
+
+  window.__lab42 = {sites:SITES.map(function(s){ return s.k; }), events:EVENTS, bkey:BKEY};
+})();
+</script>
+</body>
+</html>
